@@ -12,15 +12,12 @@ class CheckoutControllerTest < ActionDispatch::IntegrationTest
     post order_checkout_index_url(order)
 
     assert_redirected_to order_url(order)
-    assert_equal I18n.t("orders.delivery.required"), flash[:alert]
+    assert_equal I18n.t("orders.delivery.selection_required"), flash[:alert]
   end
 
   test "creates stripe checkout session with shipping collection for home_delivery" do
     order = create_draft_order_with_item
-    order.update!(
-      delivery_method: "home_delivery",
-      delivery_details: { "address" => "Nowy Swiat 15, Warszawa" }
-    )
+    order.update!(delivery_method: "home_delivery")
 
     captured_params = nil
     with_stubbed_stripe_checkout(->(params) { captured_params = params }) do
@@ -29,17 +26,14 @@ class CheckoutControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to "https://checkout.stripe.com/c/pay/cs_test_123"
     assert_equal(
-      {
-        delivery_method: "home_delivery",
-        delivery_address: "Nowy Swiat 15, Warszawa"
-      },
+      { delivery_method: "home_delivery" },
       captured_params[:metadata]
     )
     assert_equal({ allowed_countries: Setting.shipping_countries }, captured_params[:shipping_address_collection])
     assert_equal [ { shipping_rate: "shr_test_123" } ], captured_params[:shipping_options]
   end
 
-  test "creates stripe checkout session with inpost metadata and without shipping address collection" do
+  test "creates stripe checkout session with inpost metadata, shipping rates and without shipping address collection" do
     order = create_draft_order_with_item
     order.update!(
       delivery_method: "inpost",
@@ -64,7 +58,7 @@ class CheckoutControllerTest < ActionDispatch::IntegrationTest
       captured_params[:metadata]
     )
     assert_nil captured_params[:shipping_address_collection]
-    assert_nil captured_params[:shipping_options]
+    assert_equal [ { shipping_rate: "shr_test_123" } ], captured_params[:shipping_options]
   end
 
   private

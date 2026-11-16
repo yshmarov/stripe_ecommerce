@@ -43,7 +43,6 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
       order: {
         delivery_method: "home_delivery",
         delivery_details: {
-          address: "Marszalkowska 10, Warszawa",
           point_name: "WAW01A",
           point_address: "Stawki 2, 00-193 Warszawa"
         }
@@ -53,7 +52,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to order_url(order)
     order.reload
     assert_equal "home_delivery", order.delivery_method
-    assert_equal({ "address" => "Marszalkowska 10, Warszawa" }, order.delivery_details)
+    assert_equal({}, order.delivery_details)
 
     with_active_stripe_price do
       follow_redirect!
@@ -70,8 +69,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
         delivery_method: "inpost",
         delivery_details: {
           point_name: "KRA01M",
-          point_address: "Pawia 5, 31-154 Krakow",
-          address: "Should be stripped"
+          point_address: "Pawia 5, 31-154 Krakow"
         }
       }
     }
@@ -115,7 +113,23 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
       get order_url(order)
     end
     assert_response :success
-    assert_select "inpost-geowidget[token='test_geowidget_token'][config='parcelCollect']"
+    assert_select "inpost-geowidget[token='test_geowidget_token'][config='parcelCollect'][onpoint='onpointselect']"
+    assert_select "head script[src='https://geowidget.inpost.pl/inpost-geowidget.js']"
+  ensure
+    ENV["INPOST_GEOWIDGET_TOKEN"] = previous_token
+  end
+
+  test "does not load geowidget assets when token is not configured" do
+    order = create_draft_order_with_item
+    previous_token = ENV.delete("INPOST_GEOWIDGET_TOKEN")
+
+    with_active_stripe_price do
+      get order_url(order)
+    end
+    assert_response :success
+    assert_select "inpost-geowidget", count: 0
+    assert_select "script[src*='geowidget']", count: 0
+    assert_select "link[href*='geowidget']", count: 0
   ensure
     ENV["INPOST_GEOWIDGET_TOKEN"] = previous_token
   end

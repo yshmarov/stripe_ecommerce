@@ -44,6 +44,7 @@ ua:
         delivery_methods:
           home_delivery: Доставка додому
           inpost: InPost
+        inpost_locker: Поштомат InPost
         checkout_session:
           created: Замовлено
           amount_subtotal: Сума
@@ -93,13 +94,11 @@ ua:
       selection_required: Оберіть спосіб доставки перед переходом до оплати
       checkout_hint: Збережіть спосіб доставки, щоб розблокувати перехід до оплати.
       methods:
-        home_delivery_hint: Вкажіть адресу доставки тут або під час оплати в Stripe.
+        home_delivery_hint: Адресу доставки ви вкажете під час оплати в Stripe.
         inpost_hint: Оберіть поштомат InPost для отримання замовлення.
-      home:
-        address_label: Адреса доставки (необов'язково перед оплатою)
-        address_placeholder: ul. Marszałkowska 1/2, 00-001 Warszawa
       inpost:
         title: Оберіть поштомат InPost
+        selected: Обраний поштомат
         instructions: Скористайтеся картою InPost або підтвердьте дані поштомату нижче.
         manual_fallback: Встановіть INPOST_GEOWIDGET_TOKEN для завантаження карти InPost або введіть код і адресу поштомату вручну.
         point_name: Код поштомату

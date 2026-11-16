@@ -5,7 +5,7 @@ class OrderTest < ActiveSupport::TestCase
     @account = accounts(:one)
   end
 
-  test "home delivery is complete with or without an optional draft address" do
+  test "home delivery is complete without an in-app address" do
     order = @account.orders.create!(
       user_id: "user_1",
       delivery_method: "home_delivery"
@@ -16,8 +16,8 @@ class OrderTest < ActiveSupport::TestCase
     assert_equal "Home delivery", order.delivery_summary
 
     order.update!(delivery_details: { address: "ul. Nowy Świat 10, 00-001 Warszawa" })
-    assert_equal "ul. Nowy Świat 10, 00-001 Warszawa", order.delivery_address
-    assert_equal "Home delivery: ul. Nowy Świat 10, 00-001 Warszawa", order.delivery_summary
+    assert_equal({}, order.delivery_details, "home delivery address comes from Stripe Checkout")
+    assert_equal "Home delivery", order.delivery_summary
   end
 
   test "inpost delivery normalizes method name and requires locker name and address" do
@@ -63,6 +63,6 @@ class OrderTest < ActiveSupport::TestCase
 
     assert_nil order.delivery_point_name
     assert_nil order.delivery_point_address
-    assert_equal({ "address" => "ul. Złota 44, Warszawa" }, order.delivery_details)
+    assert_equal({}, order.delivery_details)
   end
 end

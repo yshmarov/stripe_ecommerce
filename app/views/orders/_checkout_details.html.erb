@@ -43,11 +43,6 @@
           <strong><%= t("activerecord.attributes.order.inpost_locker") %>:</strong>
           <%= order.inpost_point_summary %>
         </p>
-      <% elsif order.home_delivery? && order.delivery_address.present? %>
-        <p>
-          <strong><%= t("activerecord.attributes.order.delivery_address") %>:</strong>
-          <%= order.delivery_address %>
-        </p>
       <% end %>
     <% end %>
 

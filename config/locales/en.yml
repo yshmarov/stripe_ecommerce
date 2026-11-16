@@ -44,6 +44,7 @@ en:
         delivery_methods:
           home_delivery: Home delivery
           inpost: InPost
+        inpost_locker: InPost parcel locker
         checkout_session:
           created: Submitted at
           amount_subtotal: Subtotal
@@ -97,13 +98,11 @@ en:
       selection_required: Select a delivery method before proceeding to checkout
       checkout_hint: Save your delivery selection to enable checkout.
       methods:
-        home_delivery_hint: Enter your delivery address or provide it during Stripe checkout.
+        home_delivery_hint: You will enter your delivery address in Stripe Checkout.
         inpost_hint: Pick an InPost parcel locker for collection.
-      home:
-        address_label: Delivery address (optional before checkout)
-        address_placeholder: ul. Marszałkowska 1/2, 00-001 Warszawa
       inpost:
         title: Select an InPost parcel locker
+        selected: Selected locker
         instructions: Use the InPost map to pick a locker or confirm the locker details below.
         manual_fallback: Set INPOST_GEOWIDGET_TOKEN to load the interactive InPost map, or enter the locker code and address below.
         point_name: Locker code

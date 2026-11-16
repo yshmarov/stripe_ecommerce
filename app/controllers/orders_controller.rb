@@ -48,7 +48,7 @@ class OrdersController < ApplicationController
   end
 
   def delivery_order_params
-    permitted = params.require(:order).permit(:delivery_method, delivery_details: %i[address point_name point_address])
+    permitted = params.require(:order).permit(:delivery_method, delivery_details: %i[point_name point_address])
     {
       delivery_method: permitted[:delivery_method],
       delivery_details: permitted[:delivery_details]&.to_h || {}

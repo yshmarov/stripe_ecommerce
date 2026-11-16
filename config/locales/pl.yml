@@ -44,6 +44,7 @@ pl:
         delivery_methods:
           home_delivery: Dostawa do domu
           inpost: InPost
+        inpost_locker: Paczkomat InPost
         checkout_session:
           created: Zamówiono
           amount_subtotal: Suma
@@ -93,13 +94,11 @@ pl:
       selection_required: Wybierz sposób dostawy przed przejściem do płatności
       checkout_hint: Zapisz wybór dostawy, aby odblokować przejście do płatności.
       methods:
-        home_delivery_hint: Podaj adres dostawy tutaj lub podczas płatności w Stripe.
+        home_delivery_hint: Adres dostawy podasz podczas płatności w Stripe.
         inpost_hint: Wybierz paczkomat InPost do odbioru zamówienia.
-      home:
-        address_label: Adres dostawy (opcjonalnie przed płatnością)
-        address_placeholder: ul. Marszałkowska 1/2, 00-001 Warszawa
       inpost:
         title: Wybierz paczkomat InPost
+        selected: Wybrany paczkomat
         instructions: Wybierz punkt na mapie InPost lub potwierdź dane paczkomatu poniżej.
         manual_fallback: Ustaw INPOST_GEOWIDGET_TOKEN, aby wczytać mapę InPost, lub wpisz kod i adres paczkomatu poniżej.
         point_name: Kod paczkomatu

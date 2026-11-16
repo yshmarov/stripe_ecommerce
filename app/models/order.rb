@@ -84,10 +84,6 @@ class Order < ApplicationRecord
     delivery_method == "inpost"
   end
 
-  def delivery_address
-    delivery_details["address"].presence
-  end
-
   def delivery_point_name
     delivery_details["point_name"].presence
   end
@@ -122,8 +118,6 @@ class Order < ApplicationRecord
   def delivery_location_summary
     if inpost_delivery?
       inpost_point_summary
-    elsif home_delivery?
-      delivery_address.presence || stripe_shipping_address
     else
       stripe_shipping_address
     end
@@ -134,8 +128,8 @@ class Order < ApplicationRecord
 
     if inpost_delivery?
       [ delivery_method_label, inpost_point_summary ].compact_blank.join(": ").presence
-    elsif home_delivery?
-      [ delivery_method_label, delivery_address ].compact_blank.join(": ").presence
+    else
+      delivery_method_label
     end
   end
 
@@ -146,7 +140,6 @@ class Order < ApplicationRecord
   def checkout_metadata
     {
       delivery_method:,
-      delivery_address:,
       inpost_point_name: delivery_point_name,
       inpost_point_address: delivery_point_address
     }.compact_blank
@@ -176,13 +169,11 @@ class Order < ApplicationRecord
     cleaned_details = raw_details.to_h.stringify_keys.transform_values { |value| value.to_s.strip }.reject { |_, value| value.blank? }
 
     self.delivery_details =
-      case delivery_method
-      when "home_delivery"
-        cleaned_details.slice("address")
-      when "inpost"
+      if inpost_delivery?
         cleaned_details.slice("point_name", "point_address")
       else
-        cleaned_details
+        # Home delivery address is collected by Stripe Checkout, not stored here.
+        {}
       end
   end
 

@@ -4,7 +4,7 @@ class CheckoutController < ApplicationController
 
     return redirect_to @order, notice: "Order must have at least one item" if @order.order_items.empty?
     return redirect_to @order, notice: "Order is not in draft status" unless @order.draft?
-    return redirect_to @order, alert: t("orders.delivery.required") unless @order.delivery_selection_complete?
+    return redirect_to @order, alert: t("orders.delivery.selection_required") unless @order.delivery_selection_complete?
 
     # https://docs.stripe.com/api/checkout/sessions/object
     session = Stripe::Checkout::Session.create(checkout_session_params)
@@ -28,14 +28,16 @@ class CheckoutController < ApplicationController
       success_url: order_url(@order),
       cancel_url: order_url(@order),
       client_reference_id: @order.id,
-      metadata: @order.checkout_metadata
+      metadata: @order.checkout_metadata,
+      # Shipping is charged for every delivery method, as before InPost was added.
+      shipping_options: fetch_shipping_rates
     }
 
+    # Stripe collects the address for home delivery; InPost orders ship to the saved locker.
     if @order.home_delivery?
       params[:shipping_address_collection] = {
         allowed_countries: Setting.shipping_countries
       }
-      params[:shipping_options] = fetch_shipping_rates
     end
 
     params
