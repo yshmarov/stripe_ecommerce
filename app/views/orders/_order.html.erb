@@ -29,20 +29,14 @@
     </div>
 
     <%# Action Buttons %>
-    <% if order.draft? %>
+    <% if order.draft? && controller_path == "orders" %>
       <div class="mt-6">
-        <%= button_to order_checkout_index_path(order),
-          method: :post,
-          data: { turbo: false },
-          disabled: order.order_items.empty?,
-          class: "du-btn du-btn-primary w-full" do %>
-          <i class="fa-solid fa-credit-card mr-2"></i>
-          <% if order.order_items.any? %>
-            <%= t(".complete") %>
-            <%= number_to_currency(order.total_amount / 100.0, unit: currency_code_to_symbol(order.currency)) %>
-          <% else %>
-            <%= t(".empty") %>
-          <% end %>
+        <% if order.order_items.empty? %>
+          <button class="du-btn w-full" disabled><%= t(".empty") %></button>
+        <% elsif action_name != "show" && Order.inpost_available? %>
+          <%= link_to t("orders.delivery.choose"), order, class: "du-btn du-btn-primary w-full" %>
+        <% else %>
+          <%= render "orders/delivery", order: %>
         <% end %>
       </div>
     <% end %>

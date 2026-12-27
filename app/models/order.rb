@@ -24,6 +24,37 @@ class Order < ApplicationRecord
 
   scope :queued, -> { where(status: %w[submitted processing delivery]) }
 
+  validates :delivery_method, inclusion: { in: %w[home_delivery inpost] }
+  with_options if: :inpost? do
+    validates :inpost_point, format: { with: /\A[A-Z0-9][A-Z0-9_-]{1,31}\z/ }
+    validates :inpost_address, presence: true, length: { maximum: 250 }, format: { without: /[[:cntrl:]]/ }
+  end
+
+  def self.inpost_available?
+    Array(Setting.shipping_countries).include?("PL") &&
+      ENV["INPOST_GEOWIDGET_TOKEN"].present? && ENV["INPOST_SHIPPING_RATE_ID"].present?
+  end
+
+  def inpost?
+    delivery_method == "inpost"
+  end
+
+  def delivery_address
+    return "InPost #{inpost_point} · #{inpost_address}" if inpost?
+
+    checkout_session&.dig("collected_information", "shipping_details", "address")&.values&.compact&.join(", ")
+  end
+
+  def delivery_metadata
+    attributes.slice("delivery_method", "inpost_point", "inpost_address").compact
+  end
+
+  def assign_delivery(selection)
+    self.delivery_method = selection["delivery_method"]
+    self.inpost_point = inpost? ? selection["inpost_point"] : nil
+    self.inpost_address = inpost? ? selection["inpost_address"] : nil
+  end
+
   def next_status
     Order.statuses.keys.split(status).last.first
   end

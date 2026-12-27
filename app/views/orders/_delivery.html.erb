@@ -1,0 +1,36 @@
+<% available = Order.inpost_available? %>
+<%= form_with url: order_checkout_index_path(order), method: :post,
+              data: { turbo: false, controller: ("inpost" if available) } do |form| %>
+  <% if available %>
+    <fieldset class="mb-4 space-y-3">
+      <legend class="font-semibold mb-2"><%= t(".choose") %></legend>
+      <label class="flex gap-2 items-center cursor-pointer">
+        <%= form.radio_button :delivery_method, "home_delivery", checked: !order.inpost?,
+              class: "du-radio", data: { action: "inpost#toggle" } %>
+        <%= t(".home") %>
+      </label>
+      <label class="flex gap-2 items-center cursor-pointer">
+        <%= form.radio_button :delivery_method, "inpost", checked: order.inpost?,
+              class: "du-radio", data: { action: "inpost#toggle", inpost_target: "locker" } %>
+        <%= t(".locker") %>
+      </label>
+      <div data-inpost-target="panel" hidden>
+        <%= form.hidden_field :inpost_point, value: order.inpost_point, data: { inpost_target: "point" } %>
+        <%= form.hidden_field :inpost_address, value: order.inpost_address, data: { inpost_target: "address" } %>
+        <p role="status" class="mb-2" data-inpost-target="preview" data-hint="<%= t(".hint") %>">
+          <%= order.inpost? ? order.delivery_address : t(".hint") %>
+        </p>
+        <p role="alert" hidden data-inpost-target="error"><%= t(".unavailable") %></p>
+        <div data-inpost-target="map" data-token="<%= ENV.fetch("INPOST_GEOWIDGET_TOKEN") %>"
+             data-language="<%= I18n.locale == :ua ? "uk" : I18n.locale %>"></div>
+      </div>
+    </fieldset>
+  <% else %>
+    <%= form.hidden_field :delivery_method, value: "home_delivery" %>
+  <% end %>
+  <%= form.button class: "du-btn du-btn-primary w-full", data: { inpost_target: "checkout" } do %>
+    <i class="fa-solid fa-credit-card mr-2"></i>
+    <%= t("orders.order.complete") %>
+    <%= number_to_currency(order.subtotal_amount / 100.0, unit: currency_code_to_symbol(order.currency)) %>
+  <% end %>
+<% end %>

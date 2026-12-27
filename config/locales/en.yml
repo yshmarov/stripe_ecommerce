@@ -67,6 +67,13 @@ en:
     add_to_cart:
       added_to_cart: '%{product} added to cart'
   orders:
+    delivery:
+      choose: Delivery method
+      home: Home delivery
+      locker: InPost parcel locker
+      hint: Choose a locker on the map.
+      invalid: Choose a delivery method and a valid locker for InPost.
+      unavailable: InPost is unavailable. Choose home delivery or try again.
     index:
       title: My Orders
     order:
