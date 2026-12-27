@@ -26,6 +26,18 @@ Bonus features:
 - ✅ Order fulfillment
 - ✅ Stats
 
+## Optional InPost locker pickup in Poland
+
+Run `bin/rails db:migrate` and include `PL` in the store's shipping countries.
+Set both environment variables and restart the app.
+
+- `INPOST_GEOWIDGET_TOKEN` is the public [GeoWidget token](https://geowidget.inpost.pl/docs/) for the storefront domain. The browser receives this value. Never put a ShipX API key here.
+- `INPOST_SHIPPING_RATE_ID` is a dedicated active Stripe shipping rate (`shr_…`) in the order currency. Reserve this rate for pickup. Set its amount to zero for free pickup. Keep home rates separate.
+
+Open a draft order and choose InPost. The map loads on demand. Select a point, check the displayed code and address, then continue to Stripe Checkout. The store validates the submitted fields and rate. It does not reserve the locker or check its live availability with ShipX.
+
+For a manual check, use a domain covered by the token and Stripe test mode. Change the point and verify only the pickup rate appears in Checkout. Cancel, switch to home delivery and verify Stripe requests the home address and excludes the pickup rate. Complete a pickup payment in test mode and compare the point in the customer's order, the admin view and the order notification.
+
 ## Usecases
 
 - McDonalds-like self-service (restaurant)

@@ -37,7 +37,12 @@ class WebhooksController < ActionController::Base
     when "checkout.session.completed"
       session = event.data.object
       order = Order.find(session.client_reference_id)
-      order.update(checkout_session: session)
+      # A different tab may have changed the draft since this checkout began.
+      delivery = session["metadata"].to_h.stringify_keys
+      if session.payment_status == "paid" && order.draft? && delivery.key?("delivery_method")
+        order.assign_delivery(delivery)
+      end
+      order.update!(checkout_session: session)
       rebuild_order_items(order, session)
       return unless session.payment_status == "paid"
 

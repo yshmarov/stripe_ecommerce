@@ -63,6 +63,13 @@ pl:
     product:
       add_to_cart: Dodaj do koszyka
   orders:
+    delivery:
+      choose: Sposób dostawy
+      home: Dostawa do domu
+      locker: Paczkomat InPost
+      hint: Wybierz Paczkomat na mapie.
+      invalid: Wybierz sposób dostawy. Dla InPost wybierz Paczkomat na mapie.
+      unavailable: InPost jest niedostępny. Wybierz dostawę do domu lub spróbuj ponownie.
     index:
       title: Moje zamówienia
     order:

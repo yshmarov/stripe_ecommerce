@@ -63,6 +63,13 @@ ua:
     product:
       add_to_cart: Додати в кошик
   orders:
+    delivery:
+      choose: Спосіб доставки
+      home: Доставка додому
+      locker: Поштомат InPost
+      hint: Виберіть поштомат на карті.
+      invalid: Виберіть спосіб доставки. Для InPost виберіть поштомат на карті.
+      unavailable: InPost недоступний. Виберіть доставку додому або спробуйте ще раз.
     index:
       title: Мої замовлення
     order:

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_05_31_215847) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_27_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -160,6 +160,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_31_215847) do
     t.string "user_agent"
     t.string "ip_address"
     t.bigint "subtotal_amount", default: 0, null: false
+    t.string "delivery_method", default: "home_delivery", null: false
+    t.string "inpost_point"
+    t.string "inpost_address"
     t.index ["account_id"], name: "index_orders_on_account_id"
   end
 
